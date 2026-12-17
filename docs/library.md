@@ -1,6 +1,6 @@
 # Library and Python contract
 
-Source `${GS_HOME}/lib/gs.sh` in bash and import `general_slurm` in Python.
+Source `"$(gs home)/lib/gs.sh"` in bash and import `general_slurm` in Python from a project environment that has the package installed.
 
 | Need | Bash | Python |
 | --- | --- | --- |
@@ -33,7 +33,7 @@ gs: progress=1/4
 
 ## Auto-requeue contract
 
-`jobs/shards.slurm` passes `--shard k/n` to `GS_COMMAND` and, when Slurm sets an end time, `--deadline EPOCH --allocation-start EPOCH`. A program that follows the contract (see `templates/job.py` and the programs in `examples/`):
+This contract is opt-in: `gs submit --contract` or `GS_CONTRACT=1` in `slurm.env`; `gs table` always uses it. `jobs/shards.slurm` passes `--shard k/n` to `GS_COMMAND` and, when Slurm sets an end time, `--deadline EPOCH --allocation-start EPOCH`. A program that follows the contract (see `templates/job.py` and the programs in `examples/`):
 
 1. runs only its slice from `general_slurm.shard`
 2. starts a run only when its budget plus ten minutes fits before `--deadline` (`fits`), and exits `1` when even a fresh allocation cannot hold it (`fresh_allocation_fits`)
