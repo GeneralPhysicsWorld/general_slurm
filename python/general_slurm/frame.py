@@ -1,5 +1,5 @@
 r"""
-The log lines of the bash library, from Python: header, tagged facts, data folder, progress, checkpoint and metric.
+The log lines of the bash library, from Python: header, tagged facts, data folder and progress.
 
 Tagged lines start with the environment variable ``GS_TAG`` (default ``gs:``), as in ``lib/frame.sh``, so one log reader parses the logs of
 bash and Python jobs alike.
@@ -35,16 +35,6 @@ def info(key: str, text: object) -> None:
 def progress(done: int, total: int) -> None:
     """``<tag> progress=DONE/TOTAL``."""
     _say(f"{_tag()} progress={done}/{total}")
-
-
-def checkpoint(path: str | Path) -> None:
-    """``<tag> checkpoint=/abs/path`` after a save."""
-    _say(f"{_tag()} checkpoint={Path(path).resolve()}")
-
-
-def metric(name: str, value: object) -> None:
-    """``<tag> metric NAME=VALUE``."""
-    _say(f"{_tag()} metric {name}={value}")
 
 
 def data(folder: str | Path) -> Path:

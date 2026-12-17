@@ -4,13 +4,13 @@ Source `${GS_HOME}/lib/gs.sh` in bash and import `general_slurm` in Python.
 
 | Need | Bash | Python |
 | --- | --- | --- |
-| arguments | `gs_positional`, `gs_variadic`, `gs_option`, `gs_list`, `gs_flag`, `gs_parse "$@"` | `add_arguments(parser)`, `parse_shard` |
-| settings | `gs_env`, `gs_need`, `gs_path`, `gs_print_settings` | - |
-| log lines | `gs_frame "$@"`, `gs_info`, `gs_data`, `gs_progress`, `gs_checkpoint`, `gs_metric` | `frame`, `info`, `data`, `progress`, `checkpoint`, `metric` |
-| job facts | `gs_job` (`GS_JOB_ID`, `GS_TASK`, `GS_TASKS`, `GS_RESTARTS`, `GS_CPUS`), `gs_sweep` | `Job.from_environment()` |
+| arguments | `gs_positional`, `gs_variadic`, `gs_option`, `gs_flag`, `gs_parse "$@"` | `add_arguments(parser)`, `parse_shard` |
+| settings | `gs_need`, `gs_path`, `gs_print_settings` | - |
+| log lines | `gs_frame "$@"`, `gs_info`, `gs_data`, `gs_progress` | `frame`, `info`, `data`, `progress` |
+| job facts | `gs_job` (`GS_JOB_ID`, `GS_TASK`, `GS_TASKS`, `GS_RESTARTS`, `GS_CPUS`), `gs_sweep` | - |
 | environment | `gs_modules`, `gs_venv ROOT VENV [EXTRAS]`, `gs_setup_env` (venv if `GS_VENV` is set, else modules) | - |
-| requeue and limits | `gs_run_each CONFIG... -- CMD...`, `gs_finish`, `gs_deadline`, `gs_latest DIR` | `shard`, `fits`, `fresh_allocation_fits`, `stop_on_signals`, `held_signals`, `budget_alarm`, `DONE`, `FAILED`, `LEFT` |
-| tables | `gs_row TABLE`, `gs_pack TABLE MAX_HOURS TARGET [WORD...]` | `read_table`, `row`, `pack` |
+| requeue and limits | `gs_run_each CONFIG... -- CMD...`, `gs_finish`, `gs_deadline` | `shard`, `fits`, `fresh_allocation_fits`, `stop_on_signals`, `held_signals`, `budget_alarm`, `DONE`, `FAILED`, `LEFT` |
+| tables | `gs_row TABLE`, `gs_pack TABLE MAX_HOURS TARGET [WORD...]` | - |
 | submission | `gs_placement [--cpu]`, `gs_logs TAG`, `gs_sbatch PRINT [K=V...] -- ARGS...` | - |
 | settings files | `gs_cluster_load`, `gs_project_load`, `gs_setting_where`, `gs_setting_source` | - |
 | status | - | `append_status(path, fields, columns)` |
@@ -26,8 +26,6 @@ gs: info git=main@abc1234
 == in /path/to/repo: arg1 arg2
 gs: data=/path/to/data/run1
 gs: progress=1/4
-gs: checkpoint=/path/to/data/run1/ckpt.pt
-gs: metric loss=0.012
 == exit 0 at 2026-01-01T06:10:00+01:00
 ```
 

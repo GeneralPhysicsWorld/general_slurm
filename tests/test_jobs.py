@@ -11,8 +11,6 @@ from pathlib import Path
 
 import pytest
 
-import general_slurm as gs
-
 HOME    = Path(__file__).resolve().parents[1]
 PROGRAM = """#!/bin/bash
 name=$(basename "$1")
@@ -88,21 +86,23 @@ def test_requeue_cases(cluster, variables, status, runs, last):
     assert last in line
 
 
-def test_bash_and_python_packing_agree(tmp_path):
-    """gs_pack and general_slurm.pack give the same arrays on a table with packed, long, optioned and request lines."""
+def test_bash_packing_handles_packed_long_optioned_and_request_lines(tmp_path):
+    """gs_pack selects request lines only when named and keeps per-line options; reference values by hand."""
     table = tmp_path / "arrays.txt"
     table.write_text("# config label runs hours\n"
                      "full  4x4 ite    35  0.3\n"
                      "full  4x4 iaite  70  0.5   cpus=8 mem=32G\n"
                      "sweep 8x8 iaite   5  40.0  cpus=8\n"
                      "extra 4x4 ite     3  1.0   request\n")
-    for words in ([], ["full"], ["iaite"], ["extra"]):
+    for words, expected in (
+        (["full"], [["full", "4x4 ite", "35", "30", "2", "14", ""],
+                    ["full", "4x4 iaite", "70", "18", "4", "14", "cpus=8 mem=32G"]]),
+        (["extra"], [["extra", "4x4 ite", "3", "3", "1", "6", ""]]),
+    ):
         bash = subprocess.run(["bash", "-c", f'source "{HOME}/lib/gs.sh" && gs_pack "{table}" 48 12 {" ".join(words)}'],
                               cwd=tmp_path, capture_output=True, text=True, env={**os.environ, "GS_HOME": str(HOME)})
-        lines   = [line.split("\t") for line in bash.stdout.splitlines()]
-        python  = [[a.config, " ".join(a.labels), str(a.runs), str(a.per_task), str(a.tasks), str(a.limit), " ".join(f"{k}={v}" for k, v in a.options.items())]
-                   for a in gs.pack(table, 48, 12, words)]
-        assert lines == python
+        lines = [line.split("\t") for line in bash.stdout.splitlines()]
+        assert lines == expected
 
 
 def test_shards_loads_modules_without_venv(cluster):

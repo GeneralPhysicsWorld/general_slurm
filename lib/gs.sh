@@ -54,7 +54,7 @@ fi
 unset gs_dir
 
 # ---- the modules ----
-for gs_module in args frame job env requeue submit table settings; do
+for gs_module in args frame env requeue submit table; do
     source "${GS_HOME}/lib/${gs_module}.sh"
 done
 unset gs_module
