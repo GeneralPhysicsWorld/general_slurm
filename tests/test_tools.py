@@ -199,6 +199,11 @@ def test_home_version_and_python_entry_point(tmp_path):
     entry = subprocess.run([sys.executable, "-c", "import sys; sys.argv = ['gs', 'home']; from general_slurm.entry import main; main()"],
                            cwd=tmp_path, env=environment, capture_output=True, text=True)
     assert entry.returncode == 0 and Path(entry.stdout.strip()) == HOME
+    link_dir = tmp_path / "bin"
+    link_dir.mkdir()
+    (link_dir / "gs").symlink_to(HOME / "bin" / "gs")
+    linked = subprocess.run([str(link_dir / "gs"), "home"], cwd=tmp_path, env=environment, capture_output=True, text=True)
+    assert linked.returncode == 0 and Path(linked.stdout.strip()) == HOME
 
 
 def test_doctor_fails_on_a_missing_partition_and_a_too_long_limit(tmp_path):

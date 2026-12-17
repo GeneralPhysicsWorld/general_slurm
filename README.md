@@ -6,16 +6,28 @@ A job script that names a partition, a GPU type, a module or a scratch path work
 
 ## Install
 
+**Python project (conda or virtual environment).** Install the package in the project environment. It provides both the `gs` command and `import general_slurm`, with no dependencies:
+
 ```bash
-pipx install git+<url>@<tag>                     # or:
-uv tool install git+<url>@<tag>                  # or:
-python -m pip install --user git+<url>@<tag>
+pip install "general-slurm @ git+<url>@<tag>"
 gs --version
 gs home                                          # the folder of the runtime
 source "$(gs home)/lib/gs.sh"                    # bash library, or use: source "${GS_HOME}/lib/gs.sh"
 ```
 
-No Python dependency is needed for the base install. From a clone, add `<clone>/bin` to `PATH` or set `GS_HOME=<clone>` instead. For the Python helpers (`import general_slurm`) install the same package in the project environment.
+**C++ or other project (source clone).** Clone once into a global folder and link the command. Do not add it as a submodule and do not use pip:
+
+```bash
+git clone --depth 1 --branch <tag> <url> "$HOME/.local/share/general_slurm"
+ln -sf "$HOME/.local/share/general_slurm/bin/gs" "$HOME/.local/bin/gs"
+# keep "$HOME/.local/bin" on PATH; or use: export PATH="$HOME/.local/share/general_slurm/bin:$PATH"
+gs --version
+gs home                                          # $HOME/.local/share/general_slurm
+```
+
+To update the clone, fetch the new tag and check it out: `git -C "$HOME/.local/share/general_slurm" fetch --tags --depth 1 origin tag <tag>` and `git -C "$HOME/.local/share/general_slurm" checkout <tag>`. Queued jobs keep running from their frozen runtime copy.
+
+For a tool-only install outside a project environment use `pipx install git+<url>@<tag>`, `uv tool install git+<url>@<tag>` or `python -m pip install --user git+<url>@<tag>`.
 
 ## First job
 
