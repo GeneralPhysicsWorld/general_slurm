@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Submit a failed single job or failed array tasks again: the same sbatch line with a new time limit or memory if given.
 #
-# usage: gs rerun JOBID [--states S1,S2] [--time T] [--mem M] [--print]
-# example: gs rerun 123456 --time=24:00:00 --print
-# The sbatch line comes from GS_LOG_ROOT/submissions.tsv, written by every submission through gs_sbatch, so run gs rerun from the folder
+# usage: gen_slurm rerun JOBID [--states S1,S2] [--time T] [--mem M] [--print]
+# example: gen_slurm rerun 123456 --time=24:00:00 --print
+# The sbatch line comes from GS_LOG_ROOT/submissions.tsv, written by every submission through gs_sbatch, so run gen_slurm rerun from the folder
 # the job was submitted from. For an array, only tasks whose last sacct state matches --states are resubmitted, keeping the array limit (%K).
 # For a single job, it is resubmitted when its allocation state in sacct matches --states. The new submission is recorded too, so it can be
 # rerun in turn. Options of the old line are read in the form --name=value.
 # -----------------------------------------------
 # Author            : Maks Kliczkowski
-# File              : gs-rerun
+# File              : gen_slurm-rerun
 # -----------------------------------------------
 set -euo pipefail
 source "${GS_HOME}/lib/gs.sh"
@@ -25,7 +25,7 @@ gs_parse "$@"
 # ---- the old sbatch line ----
 RECORD="${GS_LOG_ROOT:-logs}/submissions.tsv"
 if [[ ! -f "${RECORD}" ]]; then
-    gs_die "no ${RECORD}: run gs rerun from the folder the job was submitted from" 2
+    gs_die "no ${RECORD}: run gen_slurm rerun from the folder the job was submitted from" 2
 fi
 LINE="$(awk -F'\t' -v job="${JOB}" '$1 == job { line = $3 } END { print line }' "${RECORD}")"
 if [[ -z "${LINE}" ]]; then

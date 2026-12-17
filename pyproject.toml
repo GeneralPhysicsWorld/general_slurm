@@ -16,7 +16,7 @@ keywords = ["slurm", "hpc", "cluster", "job", "array", "requeue"]
 dependencies = []
 
 [project.scripts]
-gs = "general_slurm.entry:main"
+gen_slurm = "general_slurm.entry:main"
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]

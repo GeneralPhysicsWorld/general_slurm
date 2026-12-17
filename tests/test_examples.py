@@ -19,9 +19,9 @@ def _environment(config_dir):
 
 
 def _gs(arguments, project, config_dir):
-    """Run gs in an example folder as a login shell would: the cluster is chosen by host name before the command starts."""
+    """Run gen_slurm in an example folder as a login shell would: the cluster is chosen by host name before the command starts."""
     words = " ".join(f"'{argument}'" for argument in arguments)
-    script = f'source "{HOME}/lib/cluster.sh"; gs_cluster_load; exec "{HOME}/bin/gs" {words}'
+    script = f'source "{HOME}/lib/cluster.sh"; gs_cluster_load; exec "{HOME}/bin/gen_slurm" {words}'
     return subprocess.run(["bash", "-c", script], cwd=HOME / "examples" / project, env=_environment(config_dir), capture_output=True, text=True)
 
 
@@ -53,7 +53,7 @@ def test_examples_preview_their_own_partition_and_variable(tmp_path):
 
 
 def test_doctor_requires_the_variables_a_project_declares(tmp_path):
-    """The C++ example fails gs doctor while SIM_SCRATCH is empty and names the project command that sets it; once set, it passes.
+    """The C++ example fails gen_slurm doctor while SIM_SCRATCH is empty and names the project command that sets it; once set, it passes.
     A stub sinfo and sbatch stand in for Slurm."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
@@ -65,7 +65,7 @@ def test_doctor_requires_the_variables_a_project_declares(tmp_path):
     config.mkdir()
     environment = _environment(config)
     environment.update({"PATH": f"{bin_dir}:{environment['PATH']}", "GS_CLUSTER": "orion", "GS_CPU_PARTITION": "short"})
-    command = [str(HOME / "bin" / "gs"), "doctor", "--job", "shards", "--lang", "cpp", "--cpu"]
+    command = [str(HOME / "bin" / "gen_slurm"), "doctor", "--job", "shards", "--lang", "cpp", "--cpu"]
     failed = subprocess.run(command, cwd=HOME / "examples" / "cpp", env=environment, capture_output=True, text=True)
     assert failed.returncode == 1 and "SIM_SCRATCH" in failed.stdout and "--project example_cpp" in failed.stdout
     environment["SIM_SCRATCH"] = "/scratch/example_cpp"

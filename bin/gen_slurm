@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# The general_slurm command: gs SUBCOMMAND [ARGUMENTS], each subcommand a file libexec/gs-SUBCOMMAND.
+# The general_slurm command: gen_slurm SUBCOMMAND [ARGUMENTS], each subcommand a file libexec/gen_slurm-SUBCOMMAND.
 #
-# usage: gs check|doctor|env|home|info|jupyter|new|rerun|run|status|submit|table [ARGUMENTS] [--help]
+# usage: gen_slurm check|doctor|env|home|info|jupyter|new|rerun|run|status|submit|table [ARGUMENTS] [--help]
 #
-# example: gs submit runs/a.ini runs/b.ini --tasks 4 --print
+# example: gen_slurm submit runs/a.ini runs/b.ini --tasks 4 --print
 #
 # Without a subcommand it lists the subcommands with their summary lines. An existing GS_HOME selects the runtime; otherwise it is the
-# folder above this script. gs --version prints the version in VERSION.
+# folder above this script. gen_slurm --version prints the version in VERSION.
 # -----------------------------------------------
 # Author            : Maks Kliczkowski
-# File              : gs
+# File              : gen_slurm
 # -----------------------------------------------
 set -euo pipefail
 
@@ -20,24 +20,24 @@ unset gs_here
 
 if [[ "${1:-}" == --version || "${1:-}" == -V ]]; then
     if [[ ! -f "${GS_HOME}/VERSION" ]]; then
-        echo "gs: no VERSION in GS_HOME=${GS_HOME}" >&2
+        echo "gen_slurm: no VERSION in GS_HOME=${GS_HOME}" >&2
         exit 1
     fi
-    echo "gs $(<"${GS_HOME}/VERSION")"
+    echo "gen_slurm $(<"${GS_HOME}/VERSION")"
     exit 0
 fi
 
 if (( $# == 0 )); then
-    echo "usage: gs SUBCOMMAND [ARGUMENTS] [--help]"
-    for file in "${GS_HOME}"/libexec/gs-*; do
-        printf '  %-10s %s\n' "${file##*/gs-}" "$(sed -n '2s/^# //p' "${file}")"
+    echo "usage: gen_slurm SUBCOMMAND [ARGUMENTS] [--help]"
+    for file in "${GS_HOME}"/libexec/gen_slurm-*; do
+        printf '  %-10s %s\n' "${file##*/gen_slurm-}" "$(sed -n '2s/^# //p' "${file}")"
     done
     exit 2
 fi
 
-subcommand="${GS_HOME}/libexec/gs-$1"
+subcommand="${GS_HOME}/libexec/gen_slurm-$1"
 if [[ ! -x "${subcommand}" ]]; then
-    echo "gs: unknown subcommand $1" >&2
+    echo "gen_slurm: unknown subcommand $1" >&2
     exit 2
 fi
 shift

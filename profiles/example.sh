@@ -1,4 +1,4 @@
-# Settings of one cluster: copy to ~/.config/general_slurm/<cluster>.sh, or write them with "gs env set <cluster> NAME VALUE".
+# Settings of one cluster: copy to ~/.config/general_slurm/<cluster>.sh, or write them with "gen_slurm env set <cluster> NAME VALUE".
 # Only export lines. A project's own settings for this cluster go to ~/.config/general_slurm/<project>/<cluster>.sh.
 
 # GPU placement: partition and request, fully qualified where the cluster asks for it (gpu:a100:1)

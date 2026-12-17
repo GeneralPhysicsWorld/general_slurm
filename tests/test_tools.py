@@ -1,4 +1,4 @@
-"""The tools: gs new and gs check, gs status and gs rerun against stub sacct and sbatch, and gs doctor against a stub sinfo."""
+"""The tools: gen_slurm new and gen_slurm check, gen_slurm status and gen_slurm rerun against stub sacct and sbatch, and gen_slurm doctor against a stub sinfo."""
 
 import os
 import stat
@@ -10,7 +10,7 @@ HOME = Path(__file__).resolve().parents[1]
 # sacct prints the file SACCT_OUT; sbatch prints job id 200 and records its arguments in SBATCH_LOG
 SACCT   = '#!/bin/bash\ncat "$SACCT_OUT"\n'
 SBATCH  = '#!/bin/bash\nprintf "%s\\n" "$@" > "$SBATCH_LOG"\necho "200;cluster"\n'
-# sinfo answers the three questions gs doctor asks: partitions, GPUs, time limit
+# sinfo answers the three questions gen_slurm doctor asks: partitions, GPUs, time limit
 SINFO   = """#!/bin/bash
 case "$*" in
     *"%P"*) printf 'gpu*\\ncpu\\n' ;;
@@ -35,11 +35,11 @@ def _gs(*arguments, cwd, bin_dir=None, **variables):
     if bin_dir is not None:
         environment["PATH"] = f"{bin_dir}:{environment['PATH']}"
     environment.update(variables)
-    return subprocess.run([str(HOME / "bin" / "gs"), *arguments], cwd=cwd, env=environment, capture_output=True, text=True)
+    return subprocess.run([str(HOME / "bin" / "gen_slurm"), *arguments], cwd=cwd, env=environment, capture_output=True, text=True)
 
 
 def test_new_script_passes_check_and_its_help_shows_the_summary(tmp_path):
-    """A script from the job template passes gs check and is not overwritten; a script without usage fails. Regression: --help of a
+    """A script from the job template passes gen_slurm check and is not overwritten; a script without usage fails. Regression: --help of a
     script with #SBATCH lines printed an #SBATCH line instead of its summary."""
     assert _gs("new", "job", "jobs/fit.slurm", cwd=tmp_path).returncode == 0
     assert _gs("new", "job", "jobs/fit.slurm", cwd=tmp_path).returncode == 2
@@ -53,14 +53,14 @@ def test_new_script_passes_check_and_its_help_shows_the_summary(tmp_path):
 
 
 def test_env_set_writes_every_pair(tmp_path):
-    """gs env set takes one or more NAME VALUE pairs and writes one export line per pair into the cluster file."""
+    """gen_slurm env set takes one or more NAME VALUE pairs and writes one export line per pair into the cluster file."""
     result = _gs("env", "set", "clusterA", "FIRST", "1", "SECOND", "two words", cwd=tmp_path, GS_CONFIG_DIR=str(tmp_path / "config"))
     assert result.returncode == 0, result.stderr
     assert (tmp_path / "config" / "clusterA.sh").read_text().splitlines()[1:] == ['export FIRST=1', 'export SECOND="two words"']
 
 
 def test_jupyter_preview_registers_a_kernel_and_prints_the_server(tmp_path):
-    """gs jupyter --print shows the install, the kernel registration and the server line, and writes nothing."""
+    """gen_slurm jupyter --print shows the install, the kernel registration and the server line, and writes nothing."""
     result = _gs("jupyter", "--print", "--kernel", "demo", cwd=tmp_path, GS_PYTHON="/usr/bin/python3")
     assert result.returncode == 0, result.stderr
     assert "ipykernel install --user --name demo" in result.stdout
@@ -81,7 +81,7 @@ def test_status_counts_tasks_by_name_and_state(tmp_path):
 
 
 def test_rerun_submits_the_failed_tasks_with_the_recorded_line(tmp_path):
-    """gs submit records its line; gs rerun submits it again with only the failed and timed-out tasks, the array limit kept, the time
+    """gen_slurm submit records its line; gen_slurm rerun submits it again with only the failed and timed-out tasks, the array limit kept, the time
     replaced and the job variables unchanged."""
     bin_dir     = _stubs(tmp_path, sacct=SACCT, sbatch=SBATCH)
     sbatch_log  = tmp_path / "sbatch.txt"
@@ -91,7 +91,7 @@ def test_rerun_submits_the_failed_tasks_with_the_recorded_line(tmp_path):
     assert submitted.stdout.strip().endswith("submitted 200")
     (tmp_path / "logs" / "submissions.tsv").write_text((tmp_path / "logs" / "submissions.tsv").read_text().replace("200\t", "150\t"))
 
-    # the columns gs rerun asks for: JobID, State
+    # the columns gen_slurm rerun asks for: JobID, State
     (tmp_path / "sacct.txt").write_text("150_0|COMPLETED\n150_1|FAILED\n150_2|CANCELLED by 1\n150_3|TIMEOUT\n")
     rerun = _gs("rerun", "150", "--time=08:00:00", cwd=tmp_path, bin_dir=bin_dir, **variables)
     assert rerun.returncode == 0, rerun.stderr
@@ -102,7 +102,7 @@ def test_rerun_submits_the_failed_tasks_with_the_recorded_line(tmp_path):
 
 
 def test_run_submits_command_and_slurm_script(tmp_path):
-    """gs run previews without writes, submits commands via jobs/run.slurm, submits .slurm scripts directly, and loads GS_MODULES locally."""
+    """gen_slurm run previews without writes, submits commands via jobs/run.slurm, submits .slurm scripts directly, and loads GS_MODULES locally."""
     bin_dir     = _stubs(tmp_path, sbatch=SBATCH, module='#!/bin/bash\nprintf "%s\\n" "$*" >> "$MODULE_LOG"\n')
     sbatch_log  = tmp_path / "sbatch.txt"
     variables   = {"SBATCH_LOG": str(sbatch_log), "GS_PARTITION": "gpu", "GS_GRES": "gpu:1", "GS_CPU_PARTITION": "cpu"}
@@ -145,7 +145,7 @@ def test_run_submits_command_and_slurm_script(tmp_path):
 
 
 def test_rerun_submits_single_failed_job(tmp_path):
-    """gs rerun handles non-array single jobs: skips completed jobs and resubmits failed or timed-out jobs without --array."""
+    """gen_slurm rerun handles non-array single jobs: skips completed jobs and resubmits failed or timed-out jobs without --array."""
     bin_dir     = _stubs(tmp_path, sacct=SACCT, sbatch=SBATCH)
     sbatch_log  = tmp_path / "sbatch.txt"
     variables   = {"SACCT_OUT": str(tmp_path / "sacct.txt"), "SBATCH_LOG": str(sbatch_log), "GS_PARTITION": "gpu", "GS_GRES": "gpu:1"}
@@ -188,21 +188,22 @@ def test_run_submits_a_frozen_copy_that_survives_runtime_changes(tmp_path):
 
 
 def test_home_version_and_python_entry_point(tmp_path):
-    """gs home prints the runtime folder, gs --version reads VERSION, and the installed console entry point runs the same command."""
+    """gen_slurm home prints the runtime folder, gen_slurm --version reads VERSION, the installed console entry point runs the same command, and no bin/gs exists."""
     import sys
+    assert not (HOME / "bin" / "gs").exists()
     home = _gs("home", cwd=tmp_path)
     assert home.returncode == 0 and Path(home.stdout.strip()) == HOME
     version = _gs("--version", cwd=tmp_path)
-    assert version.returncode == 0 and version.stdout.strip() == f"gs {(HOME / 'VERSION').read_text().strip()}"
+    assert version.returncode == 0 and version.stdout.strip() == f"gen_slurm {(HOME / 'VERSION').read_text().strip()}"
     environment = {key: value for key, value in os.environ.items() if not key.startswith("GS_")}
     environment["PYTHONPATH"] = str(HOME / "python")
-    entry = subprocess.run([sys.executable, "-c", "import sys; sys.argv = ['gs', 'home']; from general_slurm.entry import main; main()"],
+    entry = subprocess.run([sys.executable, "-c", "import sys; sys.argv = ['gen_slurm', 'home']; from general_slurm.entry import main; main()"],
                            cwd=tmp_path, env=environment, capture_output=True, text=True)
     assert entry.returncode == 0 and Path(entry.stdout.strip()) == HOME
     link_dir = tmp_path / "bin"
     link_dir.mkdir()
-    (link_dir / "gs").symlink_to(HOME / "bin" / "gs")
-    linked = subprocess.run([str(link_dir / "gs"), "home"], cwd=tmp_path, env=environment, capture_output=True, text=True)
+    (link_dir / "gen_slurm").symlink_to(HOME / "bin" / "gen_slurm")
+    linked = subprocess.run([str(link_dir / "gen_slurm"), "home"], cwd=tmp_path, env=environment, capture_output=True, text=True)
     assert linked.returncode == 0 and Path(linked.stdout.strip()) == HOME
 
 
@@ -228,7 +229,7 @@ def test_doctor_names_the_settings_a_job_kind_and_language_miss(tmp_path):
 
 
 def test_info_lists_settings_with_their_source_and_the_projects(tmp_path):
-    """gs info prints each set setting with the file it comes from, the settings left unset, and the projects of this cluster."""
+    """gen_slurm info prints each set setting with the file it comes from, the settings left unset, and the projects of this cluster."""
     config = tmp_path / "config"
     (config / "alpha").mkdir(parents=True)
     (config / "a.sh").write_text("export GS_PARTITION=gpu\n")

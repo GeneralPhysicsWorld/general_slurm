@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Submit one command or .slurm script as a single Slurm job.
 #
-# usage: gs run [--cpu] [--tag T] [--log-tag G] [--print] [--sbatch-option=VALUE...] [--] COMMAND [ARG...]
-# example: gs run --time=04:00:00 --mem=16G -- ./build/sim inputs/a.cfg --steps 100
-# Placement comes from the cluster settings (gs env). Any unknown option goes to sbatch as --option=value. When the first target is an
+# usage: gen_slurm run [--cpu] [--tag T] [--log-tag G] [--print] [--sbatch-option=VALUE...] [--] COMMAND [ARG...]
+# example: gen_slurm run --time=04:00:00 --mem=16G -- ./build/sim inputs/a.cfg --steps 100
+# Placement comes from the cluster settings (gen_slurm env). Any unknown option goes to sbatch as --option=value. When the first target is an
 # existing .slurm file, it is submitted directly; otherwise the command runs inside jobs/run.slurm with modules or GS_VENV loaded.
 # Logs go to GS_LOG_ROOT/<date>_<G>/<T>_<job>.log, where G is --log-tag or else --tag.
 # -----------------------------------------------
 # Author            : Maks Kliczkowski
-# File              : gs-run
+# File              : gen_slurm-run
 # -----------------------------------------------
 set -euo pipefail
 source "${GS_HOME}/lib/gs.sh"

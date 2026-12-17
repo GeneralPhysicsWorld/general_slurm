@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Check bash scripts against the standard layout: a summary line, "# usage:", "# example:", strict mode, valid syntax, and shellcheck.
 #
-# usage: gs check SCRIPT...
-# example: gs check jobs/*.slurm scripts/*.sh
+# usage: gen_slurm check SCRIPT...
+# example: gen_slurm check jobs/*.slurm scripts/*.sh
 # The summary is the first comment line after the shebang and the #SBATCH lines; it is what --help prints. shellcheck runs at severity
 # warning when it is installed, and is reported as skipped otherwise. Exit status 1 when any script fails a check.
 # -----------------------------------------------
 # Author            : Maks Kliczkowski
-# File              : gs-check
+# File              : gen_slurm-check
 # -----------------------------------------------
 set -euo pipefail
 source "${GS_HOME}/lib/gs.sh"

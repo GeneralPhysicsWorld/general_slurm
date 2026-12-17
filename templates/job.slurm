@@ -11,7 +11,7 @@
 # example: sbatch job.slurm in.h5 --steps 500
 # Results: GS_DATA/<input name>/. The same arguments run it locally with bash and on the cluster with sbatch.
 set -euo pipefail
-GS_HOME="${GS_HOME:-$(gs home)}"
+GS_HOME="${GS_HOME:-$(gen_slurm home)}"
 source "${GS_HOME}/lib/gs.sh"
 
 # ---- arguments and settings ----

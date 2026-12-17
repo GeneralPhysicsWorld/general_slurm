@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Start JupyterLab in this allocation with the virtualenv of the project, after registering a kernel that inherits the job environment.
 #
-# usage: gs jupyter [--root DIR] [--ip ADDRESS] [--port PORT] [--token TOKEN] [--kernel NAME] [--print] [-- LAB-ARGS...]
-# example: gs jupyter --port 8888
+# usage: gen_slurm jupyter [--root DIR] [--ip ADDRESS] [--port PORT] [--token TOKEN] [--kernel NAME] [--print] [-- LAB-ARGS...]
+# example: gen_slurm jupyter --port 8888
 # gs_setup_env sets GS_PYTHON from GS_VENV. The kernel starts from this process and inherits its environment, so every variable exported
 # before the server (storage, caches, CUDA paths) reaches the notebook; nothing is copied into the kernel file. Words after -- go to
 # `jupyter lab`.
 # -----------------------------------------------
 # Author            : Maks Kliczkowski
-# File              : gs-jupyter
+# File              : gen_slurm-jupyter
 # -----------------------------------------------
 set -euo pipefail
 source "${GS_HOME}/lib/gs.sh"
@@ -54,7 +54,7 @@ fi
 if [[ -z "${GS_PYTHON:-}" ]]; then
     gs_setup_env
 fi
-: "${GS_PYTHON:?set GS_VENV in the cluster settings (gs env set CLUSTER GS_VENV path)}"
+: "${GS_PYTHON:?set GS_VENV in the cluster settings (gen_slurm env set CLUSTER GS_VENV path)}"
 
 # Install the server and kernel in the virtualenv of the project, so they are available to all notebooks and survive virtualenv rebuilds. The kernel inherits the job environment.
 install_server() {

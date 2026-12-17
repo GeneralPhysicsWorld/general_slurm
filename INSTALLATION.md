@@ -14,17 +14,17 @@ Every command names a tag. The tags are listed at [github.com/GeneralPhysicsWorl
 
 ## pip
 
-The package gives the `gs` command and the import `general_slurm`. It has no dependencies.
+The package gives the `gen_slurm` command and the import `general_slurm`. It has no dependencies. The command is `gen_slurm`, so it never hides Ghostscript (`gs`).
 
 ```bash
-pip install "general-slurm @ git+https://github.com/GeneralPhysicsWorld/general_slurm.git@v0.2.0"
+pip install "general-slurm @ git+https://github.com/GeneralPhysicsWorld/general_slurm.git@v0.3.0"
 ```
 
-A program does not need the import to run through `gs`. Add the line to `pyproject.toml` only when the code imports `general_slurm`:
+A program does not need the import to run through `gen_slurm`. Add the line to `pyproject.toml` only when the code imports `general_slurm`:
 
 ```toml
 [project.optional-dependencies]
-cluster = ["general-slurm @ git+https://github.com/GeneralPhysicsWorld/general_slurm.git@v0.2.0"]
+cluster = ["general-slurm @ git+https://github.com/GeneralPhysicsWorld/general_slurm.git@v0.3.0"]
 ```
 
 ## conda
@@ -38,7 +38,7 @@ dependencies:
   - python=3.12
   - pip
   - pip:
-      - "general-slurm @ git+https://github.com/GeneralPhysicsWorld/general_slurm.git@v0.2.0"
+      - "general-slurm @ git+https://github.com/GeneralPhysicsWorld/general_slurm.git@v0.3.0"
 ```
 
 ```bash
@@ -51,31 +51,31 @@ Clone once into a folder of your home and link the command. This needs git and b
 
 ```bash
 mkdir -p "$HOME/.local/share" "$HOME/.local/bin"
-git clone --depth 1 --branch v0.2.0 https://github.com/GeneralPhysicsWorld/general_slurm.git "$HOME/.local/share/general_slurm"
-ln -sf "$HOME/.local/share/general_slurm/bin/gs" "$HOME/.local/bin/gs"
+git clone --depth 1 --branch v0.3.0 https://github.com/GeneralPhysicsWorld/general_slurm.git "$HOME/.local/share/general_slurm"
+ln -sf "$HOME/.local/share/general_slurm/bin/gen_slurm" "$HOME/.local/bin/gen_slurm"
 ```
 
 Keep `$HOME/.local/bin` on `PATH`.
 
 ## Tool only
 
-One of these puts `gs` into an environment of its own:
+One of these puts `gen_slurm` into an environment of its own:
 
 ```bash
-pipx install git+https://github.com/GeneralPhysicsWorld/general_slurm.git@v0.2.0
-uv tool install git+https://github.com/GeneralPhysicsWorld/general_slurm.git@v0.2.0
-python -m pip install --user git+https://github.com/GeneralPhysicsWorld/general_slurm.git@v0.2.0
+pipx install git+https://github.com/GeneralPhysicsWorld/general_slurm.git@v0.3.0
+uv tool install git+https://github.com/GeneralPhysicsWorld/general_slurm.git@v0.3.0
+python -m pip install --user git+https://github.com/GeneralPhysicsWorld/general_slurm.git@v0.3.0
 ```
 
 ## Check
 
 ```bash
-gs --version
-gs home          # the folder of the runtime
-gs doctor        # what this computer and its settings still miss
+gen_slurm --version
+gen_slurm home    # the folder of the runtime
+gen_slurm doctor  # what this computer and its settings still miss
 ```
 
-A job script loads the bash library with `source "$(gs home)/lib/gs.sh"`. An exported `GS_HOME` wins over the installed copy, so remove an old export from the shell files.
+A job script loads the bash library with `source "$(gen_slurm home)/lib/gs.sh"`. An exported `GS_HOME` wins over the installed copy, so remove an old export from the shell files.
 
 Next: [set up a cluster and a project](docs/setup.md).
 

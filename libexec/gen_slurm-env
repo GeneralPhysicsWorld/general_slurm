@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Cluster settings by host name: set or unset a variable, map host patterns to clusters, install the loader into ~/.bashrc.
 #
-# usage: gs env set CLUSTER NAME VALUE [NAME VALUE...] | unset CLUSTER NAME | host PATTERN CLUSTER | install [--project P] [--before PATTERN] [--print]
-# example: gs env set clusterA GS_PARTITION gpu GS_GRES gpu:1; gs env host 'n2*' clusterA; gs env install
+# usage: gen_slurm env set CLUSTER NAME VALUE [NAME VALUE...] | unset CLUSTER NAME | host PATTERN CLUSTER | install [--project P] [--before PATTERN] [--print]
+# example: gen_slurm env set clusterA GS_PARTITION gpu GS_GRES gpu:1; gen_slurm env host 'n2*' clusterA; gen_slurm env install
 # -----------------------------------------------
 # Author            : Maks Kliczkowski
-# File              : gs-env
+# File              : gen_slurm-env
 # -----------------------------------------------
 set -euo pipefail
 source "${GS_HOME}/lib/gs.sh"
@@ -66,11 +66,11 @@ set_variable() {
     line="export $2=$(shell_word "$3")"
     # inside a repository, a project name other than its own is often a typo; setting another project from here is still allowed
     if [[ -n "${PROJECT}" && -n "${GS_PROJECT:-}" && "${PROJECT}" != "${GS_PROJECT}" ]]; then
-        echo "gs env: warning: this repository is the project ${GS_PROJECT}, but the settings are for ${PROJECT}" >&2
+        echo "gen_slurm env: warning: this repository is the project ${GS_PROJECT}, but the settings are for ${PROJECT}" >&2
     fi
     mkdir -p "$(dirname "${file}")"
     if [[ ! -f "${file}" ]]; then
-        echo "# Settings of cluster $1${PROJECT:+ for ${PROJECT}}: export lines only (gs env set)." > "${file}"
+        echo "# Settings of cluster $1${PROJECT:+ for ${PROJECT}}: export lines only (gen_slurm env set)." > "${file}"
     fi
     # the line goes through the environment: awk -v would rewrite its backslashes
     replace_file "${file}" env GS_LINE="${line}" awk -v name="$2" '
@@ -95,7 +95,7 @@ map_host() {
     local hosts="${GS_CONFIG_DIR}/hosts"
     mkdir -p "${GS_CONFIG_DIR}"
     if [[ ! -f "${hosts}" ]]; then
-        echo "# Host-name pattern and cluster, one per line; the first pattern that matches wins (gs env host)." > "${hosts}"
+        echo "# Host-name pattern and cluster, one per line; the first pattern that matches wins (gen_slurm env host)." > "${hosts}"
     fi
     replace_file "${hosts}" awk -v pattern="$1" -v cluster="$2" -v before="${BEFORE}" '
         $1 == pattern { print pattern, cluster; done = 1; next }

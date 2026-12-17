@@ -6,7 +6,7 @@
 #
 # usage: sbatch jobs/run.slurm COMMAND [ARGUMENT...]
 # example: GS_MODULES="gcc/13" bash jobs/run.slurm ./build/sim inputs/a.cfg
-# gs run submits this script when given a command instead of a .slurm file. With GS_VENV set, the repository virtualenv is built first and
+# gen_slurm run submits this script when given a command instead of a .slurm file. With GS_VENV set, the repository virtualenv is built first and
 # "{GS_PYTHON}" expands to its Python; otherwise GS_MODULES are loaded via gs_modules. Every "{NAME}" placeholder in the arguments expands to
 # the environment variable NAME.
 # -----------------------------------------------
@@ -15,7 +15,7 @@
 # -----------------------------------------------
 set -euo pipefail
 
-GS_HOME="${GS_HOME:-$(gs home)}"
+GS_HOME="${GS_HOME:-$(gen_slurm home)}"
 source "${GS_HOME}/lib/gs.sh"
 if (( $# == 0 )); then
     gs_die "give a command to run" 2

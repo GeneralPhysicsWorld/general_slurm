@@ -1,5 +1,5 @@
-"""Cluster settings by host name: the first matching pattern wins, an unknown host loads nothing and says so, gs env writes the files, and
-gs env install keeps one block in ~/.bashrc."""
+"""Cluster settings by host name: the first matching pattern wins, an unknown host loads nothing and says so, gen_slurm env writes the files, and
+gen_slurm env install keeps one block in ~/.bashrc."""
 
 import os
 import subprocess
@@ -19,7 +19,7 @@ def _bash(script, config, host, **variables):
 def _gs(*arguments, config, **variables):
     environment = {key: value for key, value in os.environ.items() if not key.startswith("GS_")}
     environment.update({"GS_CONFIG_DIR": str(config), **variables})
-    return subprocess.run([str(HOME / "bin" / "gs"), "env", *arguments], env=environment, capture_output=True, text=True, check=True).stdout
+    return subprocess.run([str(HOME / "bin" / "gen_slurm"), "env", *arguments], env=environment, capture_output=True, text=True, check=True).stdout
 
 
 def test_host_selects_its_cluster_file(tmp_path):
@@ -89,7 +89,7 @@ def test_set_warns_when_the_project_is_not_the_repository_project(tmp_path):
     (repo / "slurm.env").write_text("GS_PROJECT=alpha\n")
     environment = {key: value for key, value in os.environ.items() if not key.startswith("GS_")}
     environment["GS_CONFIG_DIR"] = str(tmp_path / "config")
-    command = [str(HOME / "bin" / "gs"), "env", "set", "a", "GS_DATA", "/scratch", "--project"]
+    command = [str(HOME / "bin" / "gen_slurm"), "env", "set", "a", "GS_DATA", "/scratch", "--project"]
     typo = subprocess.run([*command, "alpa"], cwd=repo, env=environment, capture_output=True, text=True)
     right = subprocess.run([*command, "alpha"], cwd=repo, env=environment, capture_output=True, text=True)
     assert typo.returncode == 0 and "warning" in typo.stderr and (tmp_path / "config" / "alpa" / "a.sh").exists()

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Summarize the cluster, its partitions, the active settings with their source, and the known projects.
 #
-# usage: gs info
-# example: gs info
+# usage: gen_slurm info
+# example: gen_slurm info
 # Prints banners: the host and the cluster it maps to, the settings files that exist, the partitions from sinfo (the ones named by GS_PARTITION and GS_CPU_PARTITION are
 # marked), every setting that is set with the file its value comes from, the settings that are not set, the project of the current
 # repository, and the projects that have settings for this cluster. It reads settings and calls sinfo; it changes nothing.
 # -----------------------------------------------
 # Author            : Maks Kliczkowski
-# File              : gs-info
+# File              : gen_slurm-info
 # -----------------------------------------------
 set -euo pipefail
 source "${GS_HOME}/lib/gs.sh"
@@ -21,7 +21,7 @@ detected="$(gs_cluster_detect)"
 echo "== general_slurm ${GS_VERSION} on $(gs_hostname)"
 echo "== cluster: ${GS_CLUSTER:-none loaded} (host map says ${detected:-none}; settings in ${GS_CONFIG_DIR})"
 if [[ -z "${GS_CLUSTER:-}" ]]; then
-    echo "   no cluster settings loaded: gs env host PATTERN CLUSTER, then gs env install"
+    echo "   no cluster settings loaded: gen_slurm env host PATTERN CLUSTER, then gen_slurm env install"
 fi
 
 # ---- the settings files ----

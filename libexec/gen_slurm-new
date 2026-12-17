@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Write a new script from a template: a job, an array task, a launcher, or a Python program that follows the contract.
 #
-# usage: gs new job|array|launcher|python PATH
-# example: gs new job jobs/fit.slurm
+# usage: gen_slurm new job|array|launcher|python PATH
+# example: gen_slurm new job jobs/fit.slurm
 # The templates are in templates/ (job.slurm, array.slurm, launcher.sh, job.py). An existing PATH is never overwritten. Bash scripts are
-# made executable. Replace the summary line and the work section, then run gs check PATH.
+# made executable. Replace the summary line and the work section, then run gen_slurm check PATH.
 # -----------------------------------------------
 # Author            : Maks Kliczkowski
-# File              : gs-new
+# File              : gen_slurm-new
 # -----------------------------------------------
 set -euo pipefail
 source "${GS_HOME}/lib/gs.sh"

@@ -2,9 +2,9 @@
 # Submits one job per input of the chosen set; replace this line, the sets and the job script with yours.
 # usage: launcher.sh small|large [--print]
 # example: launcher.sh small --print
-# Placement comes from the cluster settings (gs env); logs go to GS_LOG_ROOT/<date>_<set>/. Every job of one launch shares GS_SWEEP.
+# Placement comes from the cluster settings (gen_slurm env); logs go to GS_LOG_ROOT/<date>_<set>/. Every job of one launch shares GS_SWEEP.
 set -euo pipefail
-GS_HOME="${GS_HOME:-$(gs home)}"
+GS_HOME="${GS_HOME:-$(gen_slurm home)}"
 source "${GS_HOME}/lib/gs.sh"
 
 # ---- arguments ----

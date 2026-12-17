@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Count the tasks of jobs by state: of one job, of the jobs of a run folder, or of the jobs whose name starts with a prefix.
 #
-# usage: gs status JOBID|RUN_FOLDER|PREFIX [--since TIME]
-# example: gs status runs/<run> --since now-2days
-# A run folder selects the jobs named "<folder name>_...", the names gs table gives. The counts come from sacct, one line per job name and
+# usage: gen_slurm status JOBID|RUN_FOLDER|PREFIX [--since TIME]
+# example: gen_slurm status runs/<run> --since now-2days
+# A run folder selects the jobs named "<folder name>_...", the names gen_slurm table gives. The counts come from sacct, one line per job name and
 # state; a pending array range counts as its number of tasks, and a requeued task counts once, in its last state.
 # -----------------------------------------------
 # Author            : Maks Kliczkowski
-# File              : gs-status
+# File              : gen_slurm-status
 # -----------------------------------------------
 set -euo pipefail
 source "${GS_HOME}/lib/gs.sh"

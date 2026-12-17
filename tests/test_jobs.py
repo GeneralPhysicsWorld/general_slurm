@@ -119,14 +119,14 @@ def test_shards_loads_modules_without_venv(cluster):
 
 
 def test_submit_preview_writes_nothing(tmp_path):
-    """gs submit --print shows one sbatch line of the array and creates no log folder; without the contract one task is one config."""
+    """gen_slurm submit --print shows one sbatch line of the array and creates no log folder; without the contract one task is one config."""
     environment = {**os.environ, "GS_PARTITION": "gpu", "GS_GRES": "gpu:1", "GS_COMMAND": "run {}"}
-    result = subprocess.run([str(HOME / "bin" / "gs"), "submit", "a.ini", "b.ini", "--max-running", "2", "--print"],
+    result = subprocess.run([str(HOME / "bin" / "gen_slurm"), "submit", "a.ini", "b.ini", "--max-running", "2", "--print"],
                             cwd=tmp_path, env=environment, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
     assert "--array=0-1%2" in result.stdout and "--partition=gpu" in result.stdout and "jobs/task.slurm" in result.stdout
     assert not any(tmp_path.iterdir())
-    contract = subprocess.run([str(HOME / "bin" / "gs"), "submit", "a.ini", "b.ini", "--contract", "--tasks", "3", "--print"],
+    contract = subprocess.run([str(HOME / "bin" / "gen_slurm"), "submit", "a.ini", "b.ini", "--contract", "--tasks", "3", "--print"],
                               cwd=tmp_path, env=environment, capture_output=True, text=True)
     assert contract.returncode == 0, contract.stderr
     assert "--array=0-2" in contract.stdout and "jobs/shards.slurm" in contract.stdout

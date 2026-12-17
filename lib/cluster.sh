@@ -8,7 +8,7 @@
 # stderr and no settings; without a host map nothing is loaded and nothing printed. When GS_CLUSTER is already set, gs_cluster_load does
 # nothing: a job inherits the settings of the shell it was submitted from, and the host name of a compute node does not choose them.
 # gs_project_load sources the file of one project on that cluster (lib/gs.sh calls it once the repository names its project), because two
-# projects on one cluster may need different values of the same variable. ~/.bashrc sources this file alone (gs env install), so it needs
+# projects on one cluster may need different values of the same variable. ~/.bashrc sources this file alone (gen_slurm env install), so it needs
 # no other part of the library.
 # -----------------------------------------------
 # Author            : Maks Kliczkowski
@@ -118,10 +118,10 @@ gs_setting_where() {
     done
     case "${level}" in
         cluster)
-            echo "gs env set ${GS_CLUSTER:-CLUSTER} $1 VALUE"
+            echo "gen_slurm env set ${GS_CLUSTER:-CLUSTER} $1 VALUE"
             ;;
         project)
-            echo "gs env set ${GS_CLUSTER:-CLUSTER} $1 VALUE --project ${GS_PROJECT:-PROJECT}, or slurm.env when it is the same on every cluster"
+            echo "gen_slurm env set ${GS_CLUSTER:-CLUSTER} $1 VALUE --project ${GS_PROJECT:-PROJECT}, or slurm.env when it is the same on every cluster"
             ;;
         run)
             echo "the environment of the run, $1=VALUE"

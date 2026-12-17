@@ -2,13 +2,13 @@
 # Submission of jobs: the placement from the cluster settings, one log folder per launch, and one call that previews or submits.
 #
 # gs_placement [--cpu] sets the array GS_PLACEMENT: --partition=GS_PARTITION --gres=GS_GRES, or --partition=GS_CPU_PARTITION --gres=none.
-# Placement never goes into #SBATCH lines, because sbatch does not expand variables there; a new cluster is configured in its settings file alone (gs env).
+# Placement never goes into #SBATCH lines, because sbatch does not expand variables there; a new cluster is configured in its settings file alone (gen_slurm env).
 # gs_logs TAG prints the log folder of one launch, GS_LOG_ROOT/<date>_<TAG> (GS_LOG_ROOT defaults to logs).
 # gs_sbatch PRINT [NAME=VALUE...] -- SBATCH_ARGUMENTS... prints the line when PRINT is 1, else submits it with those variables in its
 # environment and prints "submitted JOBID". Each submission appends "JOBID<tab>DATE<tab>LINE" to GS_LOG_ROOT/submissions.tsv, so that
-# gs rerun can submit the same line again; gs rerun therefore runs from the folder the job was submitted from.
+# gen_slurm rerun can submit the same line again; gen_slurm rerun therefore runs from the folder the job was submitted from.
 # gs_snapshot copies the runtime (VERSION, bin, lib, libexec, jobs, templates, profiles) to GS_LOG_ROOT/.runtime/VERSION-HASH and prints
-# that folder; a queued job runs from this copy, so upgrading gs does not change it. gs_contract_mode succeeds when GS_CONTRACT=1.
+# that folder; a queued job runs from this copy, so upgrading gen_slurm does not change it. gs_contract_mode succeeds when GS_CONTRACT=1.
 # -----------------------------------------------
 # Author            : Maks Kliczkowski
 # File              : submit.sh
@@ -33,7 +33,7 @@ gs_snapshot() {
     local hash
     local target
     local temporary
-    hash="$(cd "${GS_HOME}" && cksum VERSION bin/gs lib/*.sh libexec/gs-* jobs/*.slurm templates/* profiles/* | cksum | awk '{print $1}')"
+    hash="$(cd "${GS_HOME}" && cksum VERSION bin/gen_slurm lib/*.sh libexec/gen_slurm-* jobs/*.slurm templates/* profiles/* | cksum | awk '{print $1}')"
     mkdir -p "${folder}"
     folder="$(cd "${folder}" && pwd)"
     target="${folder}/${GS_VERSION}-${hash}"
@@ -77,7 +77,7 @@ gs_sbatch() {
         shift
     done
     shift
-    # the line is quoted, so that it can be pasted into a terminal and read back by gs rerun
+    # the line is quoted, so that it can be pasted into a terminal and read back by gen_slurm rerun
     printf -v line '%q ' ${variables[@]+"${variables[@]}"} sbatch "$@"
     line="${line% }"
     if (( print )); then

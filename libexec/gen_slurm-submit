@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # Submit config files as one Slurm array: by default every task runs the command once with its config (jobs/task.slurm).
 #
-# usage: gs submit CONFIG... [--command CMD] [--tasks N] [--contract] [--max-running K] [--cpu] [--tag T] [--log-tag G] [--print] [--sbatch-option=VALUE...]
-# example: gs submit runs/a.ini runs/b.ini --command "./sim {} --steps 100" --print
+# usage: gen_slurm submit CONFIG... [--command CMD] [--tasks N] [--contract] [--max-running K] [--cpu] [--tag T] [--log-tag G] [--print] [--sbatch-option=VALUE...]
+# example: gen_slurm submit runs/a.ini runs/b.ini --command "./sim {} --steps 100" --print
 # CMD defaults to GS_COMMAND of slurm.env; "{}" is the config, "{NAME}" an environment variable. Without --contract (or GS_CONTRACT=1) one
 # task runs one config and --tasks must equal the number of configs. With the contract, every task runs GS_COMMAND over every config, with its
 # shard of each and the requeue loop (jobs/shards.slurm); --tasks defaults to GS_TASKS_DEFAULT or 16. Any other option goes to sbatch,
-# written as --option=value. Placement comes from the cluster settings (gs env). Logs: GS_LOG_ROOT/<date>_<G>/<T>_<job>_<task>.log, G the
+# written as --option=value. Placement comes from the cluster settings (gen_slurm env). Logs: GS_LOG_ROOT/<date>_<G>/<T>_<job>_<task>.log, G the
 # log tag or else T. A submission runs from a frozen copy of the runtime under GS_LOG_ROOT/.runtime.
 # -----------------------------------------------
 # Author            : Maks Kliczkowski
-# File              : gs-submit
+# File              : gen_slurm-submit
 # -----------------------------------------------
 set -euo pipefail
 source "${GS_HOME}/lib/gs.sh"
@@ -44,7 +44,7 @@ if [[ -z "${TASKS}" ]]; then
         TASKS="${#CONFIGS[@]}"
     fi
 elif (( ! contract )) && (( TASKS != ${#CONFIGS[@]} )); then
-    gs_die "without the contract gs submit runs one config per task: --tasks ${TASKS} does not match ${#CONFIGS[@]} config(s) (add --contract or GS_CONTRACT=1 to shard)" 2
+    gs_die "without the contract gen_slurm submit runs one config per task: --tasks ${TASKS} does not match ${#CONFIGS[@]} config(s) (add --contract or GS_CONTRACT=1 to shard)" 2
 fi
 if [[ ! "${TASKS}" =~ ^[1-9][0-9]*$ ]]; then
     gs_die "--tasks must be a positive integer, not: ${TASKS}" 2

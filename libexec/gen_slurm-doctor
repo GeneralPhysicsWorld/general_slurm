@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # Check the setup on a login node: Slurm commands, cluster settings, partitions, GPU request, time limit, repository settings, virtualenv.
 #
-# usage: gs doctor [--job run|job|row|shards|table] [--lang python|cpp|bash] [--cpu]
-# example: gs doctor --job shards --lang python
+# usage: gen_slurm doctor [--job run|job|row|shards|table] [--lang python|cpp|bash] [--cpu]
+# example: gen_slurm doctor --job shards --lang python
 # One line per check: ok, warn (works, but something may be missing) or fail. The partitions, their GPUs and their time limits come from
 # sinfo. It does not start a job, so it cannot see whether a program finds its GPU. Exit status 1 when any check fails.
 # --job and --lang add a check of the settings that kind of job and language need, and a missing one fails with the command or file that
-# sets it. run is gs run, job and row are the job and array templates (they write into GS_DATA), shards is gs submit, table is gs table.
+# sets it. run is gen_slurm run, job and row are the job and array templates (they write into GS_DATA), shards is gen_slurm submit, table is gen_slurm table.
 # --cpu says the job runs on the CPU partition. python needs a virtualenv (GS_VENV), cpp warns when no modules are set.
 # GS_REQUIRED (space-separated names, set by the project in slurm.env) lists the project's own variables; each one that is empty fails,
 # with or without --job and --lang.
 # -----------------------------------------------
 # Author            : Maks Kliczkowski
-# File              : gs-doctor
+# File              : gen_slurm-doctor
 # -----------------------------------------------
 set -euo pipefail
 source "${GS_HOME}/lib/gs.sh"
@@ -57,7 +57,7 @@ check_partition() {
     local request
     local hours
     if [[ -z "${partition}" ]]; then
-        report warn "${variable}" "not set (gs env set CLUSTER ${variable} NAME)"
+        report warn "${variable}" "not set (gen_slurm env set CLUSTER ${variable} NAME)"
         return
     fi
     if ! grep -qxF "${partition}" <<< "$(sinfo -h -o %P | tr -d '*')"; then
@@ -98,14 +98,14 @@ report ok slurm "$(sbatch --version)"
 if [[ -n "${GS_CLUSTER:-}" ]]; then
     report ok GS_CLUSTER "${GS_CLUSTER}"
 else
-    report warn GS_CLUSTER "no cluster settings loaded (gs env show, gs env install)"
+    report warn GS_CLUSTER "no cluster settings loaded (gen_slurm env show, gen_slurm env install)"
 fi
 check_partition GS_PARTITION GS_GRES
 check_partition GS_CPU_PARTITION
 if [[ -n "${GS_MAX_HOURS:-}" && -n "${GS_TARGET_HOURS:-}" ]]; then
     report ok packing "target ${GS_TARGET_HOURS} h, job limit ${GS_MAX_HOURS} h"
 else
-    report warn packing "GS_MAX_HOURS or GS_TARGET_HOURS not set, needed by gs table"
+    report warn packing "GS_MAX_HOURS or GS_TARGET_HOURS not set, needed by gen_slurm table"
 fi
 
 # ---- the repository and its virtualenv ----
@@ -117,7 +117,7 @@ fi
 if [[ -n "${GS_COMMAND:-}" ]]; then
     report ok GS_COMMAND "${GS_COMMAND}"
 else
-    report warn GS_COMMAND "not set, gs submit then needs --command"
+    report warn GS_COMMAND "not set, gen_slurm submit then needs --command"
 fi
 if [[ -n "${GS_VENV:-}" ]]; then
     if (( BASH_VERSINFO[0] * 100 + BASH_VERSINFO[1] < 401 )) || ! command -v flock > /dev/null; then
