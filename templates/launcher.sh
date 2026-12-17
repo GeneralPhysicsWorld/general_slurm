@@ -4,7 +4,8 @@
 # example: launcher.sh small --print
 # Placement comes from the cluster settings (gs env); logs go to GS_LOG_ROOT/<date>_<set>/. Every job of one launch shares GS_SWEEP.
 set -euo pipefail
-source "${GS_HOME:?set GS_HOME to the general_slurm folder}/lib/gs.sh"
+GS_HOME="${GS_HOME:-$(gs home)}"
+source "${GS_HOME}/lib/gs.sh"
 
 # ---- arguments ----
 gs_positional SET "small or large"

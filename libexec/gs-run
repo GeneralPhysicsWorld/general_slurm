@@ -36,19 +36,21 @@ else
 fi
 LOGS="$(gs_logs "${LOG_TAG:-${TAG}}")"
 
+RUN_HOME="${GS_HOME}"
 if (( ! PRINT )); then
     mkdir -p "${LOGS}"
+    RUN_HOME="$(gs_snapshot)"
 fi
 
 # ---- preview or submit ----
 if [[ "${TARGET[0]}" == *.slurm && -f "${TARGET[0]}" ]]; then
-    gs_sbatch "${PRINT}" GS_HOME="${GS_HOME}" -- \
+    gs_sbatch "${PRINT}" GS_HOME="${RUN_HOME}" -- \
         --export=ALL --job-name="${TAG}" --output="${LOGS}/%x_%j.log" "${GS_PLACEMENT[@]}" \
         ${SBATCH_OPTIONS[@]+"${SBATCH_OPTIONS[@]}"} "${TARGET[@]}"
 else
-    gs_sbatch "${PRINT}" GS_HOME="${GS_HOME}" -- \
+    gs_sbatch "${PRINT}" GS_HOME="${RUN_HOME}" -- \
         --export=ALL --job-name="${TAG}" --output="${LOGS}/%x_%j.log" "${GS_PLACEMENT[@]}" \
-        ${SBATCH_OPTIONS[@]+"${SBATCH_OPTIONS[@]}"} "${GS_HOME}/jobs/run.slurm" "${TARGET[@]}"
+        ${SBATCH_OPTIONS[@]+"${SBATCH_OPTIONS[@]}"} "${RUN_HOME}/jobs/run.slurm" "${TARGET[@]}"
 fi
 
 # -------------------------------------------

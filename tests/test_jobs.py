@@ -5,8 +5,10 @@ and, with SIGNAL_<name>=USR1, sends USR1 to the job script before it exits, as t
 """
 
 import os
+import shutil
 import stat
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -117,10 +119,42 @@ def test_shards_loads_modules_without_venv(cluster):
 
 
 def test_submit_preview_writes_nothing(tmp_path):
-    """gs submit --print shows one sbatch line of the array and creates no log folder."""
+    """gs submit --print shows one sbatch line of the array and creates no log folder; without the contract one task is one config."""
     environment = {**os.environ, "GS_PARTITION": "gpu", "GS_GRES": "gpu:1", "GS_COMMAND": "run {}"}
-    result = subprocess.run([str(HOME / "bin" / "gs"), "submit", "a.ini", "b.ini", "--tasks", "3", "--max-running", "2", "--print"],
+    result = subprocess.run([str(HOME / "bin" / "gs"), "submit", "a.ini", "b.ini", "--max-running", "2", "--print"],
                             cwd=tmp_path, env=environment, capture_output=True, text=True)
     assert result.returncode == 0, result.stderr
-    assert "--array=0-2%2" in result.stdout and "--partition=gpu" in result.stdout
+    assert "--array=0-1%2" in result.stdout and "--partition=gpu" in result.stdout and "jobs/task.slurm" in result.stdout
     assert not any(tmp_path.iterdir())
+    contract = subprocess.run([str(HOME / "bin" / "gs"), "submit", "a.ini", "b.ini", "--contract", "--tasks", "3", "--print"],
+                              cwd=tmp_path, env=environment, capture_output=True, text=True)
+    assert contract.returncode == 0, contract.stderr
+    assert "--array=0-2" in contract.stdout and "jobs/shards.slurm" in contract.stdout
+
+
+def test_task_slurm_runs_one_plain_python_program_without_contract(cluster, tmp_path):
+    """jobs/task.slurm gives task 1 the second config and no --shard or --deadline; the plain program reads only argv."""
+    _, _, _ = cluster
+    program = tmp_path / "plain.py"
+    program.write_text("import sys\nprint('args', ' '.join(sys.argv[1:]))\n")
+    environment = {key: value for key, value in os.environ.items() if not key.startswith("GS_")}
+    environment.update({"GS_HOME": str(HOME), "SLURM_ARRAY_TASK_ID": "1", "GS_CONFIGS": "a.cfg b.cfg",
+                        "GS_COMMAND": f"{sys.executable} {program} {{}} --steps 5"})
+    result = subprocess.run(["bash", str(HOME / "jobs" / "task.slurm")], cwd=tmp_path, env=environment, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert "args b.cfg --steps 5" in result.stdout and "--shard" not in result.stdout
+
+
+@pytest.mark.skipif(shutil.which("c++") is None, reason="no C++ compiler")
+def test_task_slurm_runs_a_plain_cpp_program(tmp_path):
+    """A C++ program that reads only argv runs unchanged under jobs/task.slurm with its config in the normal argument."""
+    source = tmp_path / "plain.cpp"
+    source.write_text("#include <iostream>\nint main(int argc, char **argv) { for (int i = 1; i < argc; ++i) std::cout << argv[i] << ' '; std::cout << '\\n'; }\n")
+    program = tmp_path / "plain"
+    subprocess.run(["c++", "-O2", "-std=c++17", "-o", str(program), str(source)], check=True)
+    environment = {key: value for key, value in os.environ.items() if not key.startswith("GS_")}
+    environment.update({"GS_HOME": str(HOME), "SLURM_ARRAY_TASK_ID": "0", "GS_CONFIGS": "a.cfg b.cfg",
+                        "GS_COMMAND": f"{program} {{}} --steps 5"})
+    result = subprocess.run(["bash", str(HOME / "jobs" / "task.slurm")], cwd=tmp_path, env=environment, capture_output=True, text=True)
+    assert result.returncode == 0, result.stderr
+    assert "a.cfg --steps 5" in result.stdout and "--shard" not in result.stdout

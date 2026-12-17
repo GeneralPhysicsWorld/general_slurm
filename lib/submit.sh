@@ -7,10 +7,49 @@
 # gs_sbatch PRINT [NAME=VALUE...] -- SBATCH_ARGUMENTS... prints the line when PRINT is 1, else submits it with those variables in its
 # environment and prints "submitted JOBID". Each submission appends "JOBID<tab>DATE<tab>LINE" to GS_LOG_ROOT/submissions.tsv, so that
 # gs rerun can submit the same line again; gs rerun therefore runs from the folder the job was submitted from.
+# gs_snapshot copies the runtime (VERSION, bin, lib, libexec, jobs, templates, profiles) to GS_LOG_ROOT/.runtime/VERSION-HASH and prints
+# that folder; a queued job runs from this copy, so upgrading gs does not change it. gs_contract_mode succeeds when GS_CONTRACT=1.
 # -----------------------------------------------
 # Author            : Maks Kliczkowski
 # File              : submit.sh
 # -----------------------------------------------
+
+gs_contract_mode() {
+    case "${GS_CONTRACT:-0}" in
+        0)
+            return 1
+            ;;
+        1)
+            return 0
+            ;;
+        *)
+            gs_die "GS_CONTRACT must be 0 or 1, not: ${GS_CONTRACT}" 2
+            ;;
+    esac
+}
+
+gs_snapshot() {
+    local folder="${GS_LOG_ROOT:-logs}/.runtime"
+    local hash
+    local target
+    local temporary
+    hash="$(cd "${GS_HOME}" && cksum VERSION bin/gs lib/*.sh libexec/gs-* jobs/*.slurm templates/* profiles/* | cksum | awk '{print $1}')"
+    mkdir -p "${folder}"
+    folder="$(cd "${folder}" && pwd)"
+    target="${folder}/${GS_VERSION}-${hash}"
+    if [[ -d "${target}" ]]; then
+        echo "${target}"
+        return
+    fi
+    temporary="$(mktemp -d "${folder}/.tmp-XXXXXX")"
+    ( cd "${GS_HOME}" && cp -Rp VERSION bin lib libexec jobs templates profiles "${temporary}/" )
+    if [[ -d "${target}" ]]; then
+        rm -rf "${temporary}"
+    else
+        mv "${temporary}" "${target}"
+    fi
+    echo "${target}"
+}
 
 gs_placement() {
     if [[ "${1:-}" == --cpu ]]; then
