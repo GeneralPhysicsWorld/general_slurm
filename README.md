@@ -1,33 +1,33 @@
+<div align="center">
+
 # General Slurm
 
-Helpers for Slurm job scripts. Install once per computer, then use the same `gs` command in every project and on every cluster.
+**One `gs` command for every project and every Slurm cluster.**
 
-A job script that names a partition, a GPU type, a module or a scratch path works on one cluster only. With `general_slurm` a project script names none of them. It reads variables such as `GS_PARTITION` and `GS_DATA`, and the values come from small settings files in your home folder, one set per cluster and, where needed, one per project on that cluster.
+[![Version](https://img.shields.io/github/v/tag/GeneralPhysicsWorld/general_slurm?label=version)](https://github.com/GeneralPhysicsWorld/general_slurm/tags)
+![Bash 3.2+](https://img.shields.io/badge/bash-3.2%2B-4EAA25)
+![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+[Installation](INSTALLATION.md) | [First job](#first-job) | [Jobs](docs/jobs.md) | [Settings](docs/settings.md) | [Commands](docs/commands.md)
+
+</div>
+
+A job script that names a partition, a GPU type, a module or a scratch path works on one cluster only. With General Slurm a project script names none of them. It reads variables such as `GS_PARTITION` and `GS_DATA`, and the values come from small settings files in your home folder, one set per cluster and, where needed, one per project on that cluster.
+
+- **Any program.** `gs run` and `gs submit` start Python, C++ or a shell command with its normal arguments. The program knows nothing about this library.
+- **Look before you submit.** `--print` shows the exact `sbatch` line. `gs doctor` names what is still missing.
+- **Nothing to copy.** The command is installed, not kept inside each project, and has no dependencies.
+- **Safe updates.** A queued job runs from a frozen copy of the runtime.
 
 ## Install
 
-**Python project (conda or virtual environment).** Install the package in the project environment. It provides both the `gs` command and `import general_slurm`, with no dependencies:
-
 ```bash
-pip install "general-slurm @ git+<url>@<tag>"
+pip install "general-slurm @ git+https://github.com/GeneralPhysicsWorld/general_slurm.git@v0.2.0"
 gs --version
-gs home                                          # the folder of the runtime
-source "$(gs home)/lib/gs.sh"                    # bash library, or use: source "${GS_HOME}/lib/gs.sh"
 ```
 
-**C++ or other project (source clone).** Clone once into a global folder and link the command. Do not add it as a submodule and do not use pip:
-
-```bash
-git clone --depth 1 --branch <tag> <url> "$HOME/.local/share/general_slurm"
-ln -sf "$HOME/.local/share/general_slurm/bin/gs" "$HOME/.local/bin/gs"
-# keep "$HOME/.local/bin" on PATH; or use: export PATH="$HOME/.local/share/general_slurm/bin:$PATH"
-gs --version
-gs home                                          # $HOME/.local/share/general_slurm
-```
-
-To update the clone, fetch the new tag and check it out: `git -C "$HOME/.local/share/general_slurm" fetch --tags --depth 1 origin tag <tag>` and `git -C "$HOME/.local/share/general_slurm" checkout <tag>`. Queued jobs keep running from their frozen runtime copy.
-
-For a tool-only install outside a project environment use `pipx install git+<url>@<tag>`, `uv tool install git+<url>@<tag>` or `python -m pip install --user git+<url>@<tag>`.
+For a C++ project, clone it once and link `gs` instead. [INSTALLATION.md](INSTALLATION.md) has this and conda, tool-only installs, updates and the move away from a submodule.
 
 ## First job
 

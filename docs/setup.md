@@ -1,6 +1,6 @@
 # Set up a cluster and a project
 
-Install `gs` first, as shown in the [README](../README.md): `pip` into the project environment for a Python project, or one global source clone for a C++ or other project. Run these commands on a login node. The levels and the precedence are explained in [settings](settings.md).
+Install `gs` first, as shown in [INSTALLATION.md](../INSTALLATION.md): `pip` into the project environment for a Python project, or one global source clone for a C++ or other project. Run these commands on a login node. The levels and the precedence are explained in [settings](settings.md).
 
 ## A cluster, once
 

@@ -2,7 +2,7 @@
 
 The command and library keep the same names. The runtime is installed once and jobs run from a frozen copy made at submission.
 
-- **Python project:** install the package in the conda or virtual environment with `pip install "general-slurm @ git+<url>@<tag>"`. The environment gets both the `gs` command and `import general_slurm`. Remove the submodule and its path lines from the project.
+- **Python project:** install the package in the conda or virtual environment with `pip install "general-slurm @ git+https://github.com/GeneralPhysicsWorld/general_slurm.git@v0.2.0"`. The environment gets both the `gs` command and `import general_slurm`. Remove the submodule and its path lines from the project.
 - **C++ or other project:** clone the source once into a global folder (`$HOME/.local/share/general_slurm`), link `bin/gs` into `$HOME/.local/bin` and keep that folder on `PATH`. Remove the submodule; no pip and no project file changes are needed.
 
 Steps for the project:
