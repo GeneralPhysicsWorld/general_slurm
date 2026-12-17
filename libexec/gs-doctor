@@ -60,7 +60,7 @@ check_partition() {
         report warn "${variable}" "not set (gs env set CLUSTER ${variable} NAME)"
         return
     fi
-    if ! sinfo -h -o %P | tr -d '*' | grep -qxF "${partition}"; then
+    if ! grep -qxF "${partition}" <<< "$(sinfo -h -o %P | tr -d '*')"; then
         report fail "${variable}" "${partition} is not a partition (sinfo -o %P)"
         return
     fi
@@ -71,7 +71,7 @@ check_partition() {
         request="${request%:[0-9]*}"
         if [[ -z "${request}" ]]; then
             report warn "${gres_variable}" "not set"
-        elif sinfo -h -p "${partition}" -o %G | grep -qF "${request}"; then
+        elif grep -qF "${request}" <<< "$(sinfo -h -p "${partition}" -o %G)"; then
             report ok "${gres_variable}" "${!gres_variable}"
         else
             report fail "${gres_variable}" "${request} is not among the GPUs of ${partition} ($(sinfo -h -p "${partition}" -o %G | sort -u | paste -sd' ' -))"
