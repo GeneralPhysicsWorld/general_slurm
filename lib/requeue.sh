@@ -22,13 +22,6 @@ gs_deadline() {
     fi
 }
 
-# The newest file in a checkpoint folder, or nothing.
-gs_latest() {
-    if [[ -d "$1" ]]; then
-        ls -t "$1" 2>/dev/null | head -n 1 | sed "s|^|$1/|"
-    fi
-}
-
 # The signal handlers: TERM (scancel) stops without a requeue, USR1 (the time limit) stops with one. No program may be running when a signal
 # comes, so the kill may fail, and "|| true" keeps set -e from ending the script inside the handler.
 gs_on_term() {

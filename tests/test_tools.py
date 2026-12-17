@@ -86,7 +86,7 @@ def test_rerun_submits_the_failed_tasks_with_the_recorded_line(tmp_path):
     bin_dir     = _stubs(tmp_path, sacct=SACCT, sbatch=SBATCH)
     sbatch_log  = tmp_path / "sbatch.txt"
     variables   = {"SACCT_OUT": str(tmp_path / "sacct.txt"), "SBATCH_LOG": str(sbatch_log), "GS_PARTITION": "gpu", "GS_GRES": "gpu:1"}
-    submitted   = _gs("submit", "a.ini", "--command", "run {} --fast", "--tasks", "4", "--max-running", "2", "--time=04:00:00",
+    submitted   = _gs("submit", "a.ini", "--contract", "--command", "run {} --fast", "--tasks", "4", "--max-running", "2", "--time=04:00:00",
                       cwd=tmp_path, bin_dir=bin_dir, **variables)
     assert submitted.stdout.strip().endswith("submitted 200")
     (tmp_path / "logs" / "submissions.tsv").write_text((tmp_path / "logs" / "submissions.tsv").read_text().replace("200\t", "150\t"))
@@ -118,7 +118,10 @@ def test_run_submits_command_and_slurm_script(tmp_path):
     arguments = sbatch_log.read_text().splitlines()
     assert "--partition=gpu" in arguments and "--gres=gpu:1" in arguments and "--time=02:00:00" in arguments
     assert not any(argument.startswith("--array=") for argument in arguments)
-    assert arguments[-5:] == [str(HOME / "jobs" / "run.slurm"), "./sim", "a.cfg", "--steps", "5"]
+    assert arguments[-5].endswith("/jobs/run.slurm") and "logs/.runtime/" in arguments[-5] and Path(arguments[-5]).is_file()
+    assert arguments[-4:] == ["./sim", "a.cfg", "--steps", "5"]
+    record = (tmp_path / "logs" / "submissions.tsv").read_text().splitlines()[-1]
+    assert "GS_HOME=" in record and "logs/.runtime/" in record
 
     (tmp_path / "jobs").mkdir()
     (tmp_path / "jobs" / "my.slurm").write_text("#!/bin/bash\necho ok\n")
@@ -162,7 +165,45 @@ def test_rerun_submits_single_failed_job(tmp_path):
     arguments = sbatch_log.read_text().splitlines()
     assert "--time=06:00:00" in arguments and "--mem=32G" in arguments and "--time=02:00:00" not in arguments
     assert not any(argument.startswith("--array=") for argument in arguments)
-    assert arguments[-3:] == [str(HOME / "jobs" / "run.slurm"), "./sim", "a.cfg"]
+    assert arguments[-3].endswith("/jobs/run.slurm") and "logs/.runtime/" in arguments[-3]
+    assert arguments[-2:] == ["./sim", "a.cfg"]
+
+
+def test_run_submits_a_frozen_copy_that_survives_runtime_changes(tmp_path):
+    """A submitted job runs from GS_LOG_ROOT/.runtime; changing the runtime after submission does not change the copied script."""
+    import shutil
+    runtime = tmp_path / "runtime"
+    shutil.copytree(HOME, runtime, ignore=shutil.ignore_patterns(".git", "__pycache__", ".pytest_cache"))
+    bin_dir = _stubs(tmp_path, sbatch=SBATCH)
+    sbatch_log = tmp_path / "sbatch.txt"
+    variables = {"SBATCH_LOG": str(sbatch_log), "GS_HOME": str(runtime), "GS_PARTITION": "gpu", "GS_GRES": "gpu:1"}
+    submitted = _gs("run", "--", "./sim", "a.cfg", cwd=tmp_path, bin_dir=bin_dir, **variables)
+    assert submitted.returncode == 0, submitted.stderr
+    arguments = sbatch_log.read_text().splitlines()
+    snapshot = Path(arguments[-3])
+    assert str(runtime) not in str(snapshot) and snapshot.is_file()
+    before = snapshot.read_text()
+    (runtime / "jobs" / "run.slurm").write_text("#!/bin/bash\necho changed\n")
+    assert snapshot.read_text() == before and "gs_frame" in before
+
+
+def test_home_version_and_python_entry_point(tmp_path):
+    """gs home prints the runtime folder, gs --version reads VERSION, and the installed console entry point runs the same command."""
+    import sys
+    home = _gs("home", cwd=tmp_path)
+    assert home.returncode == 0 and Path(home.stdout.strip()) == HOME
+    version = _gs("--version", cwd=tmp_path)
+    assert version.returncode == 0 and version.stdout.strip() == f"gs {(HOME / 'VERSION').read_text().strip()}"
+    environment = {key: value for key, value in os.environ.items() if not key.startswith("GS_")}
+    environment["PYTHONPATH"] = str(HOME / "python")
+    entry = subprocess.run([sys.executable, "-c", "import sys; sys.argv = ['gs', 'home']; from general_slurm.entry import main; main()"],
+                           cwd=tmp_path, env=environment, capture_output=True, text=True)
+    assert entry.returncode == 0 and Path(entry.stdout.strip()) == HOME
+    link_dir = tmp_path / "bin"
+    link_dir.mkdir()
+    (link_dir / "gs").symlink_to(HOME / "bin" / "gs")
+    linked = subprocess.run([str(link_dir / "gs"), "home"], cwd=tmp_path, env=environment, capture_output=True, text=True)
+    assert linked.returncode == 0 and Path(linked.stdout.strip()) == HOME
 
 
 def test_doctor_fails_on_a_missing_partition_and_a_too_long_limit(tmp_path):

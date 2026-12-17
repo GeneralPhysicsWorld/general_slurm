@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Loader of the general_slurm bash library: a script sources this one file and gets every gs_ helper.
 #
-# usage: source "${GS_HOME}/lib/gs.sh"
+# usage: source "$(gs home)/lib/gs.sh"     (or set GS_HOME first and source "${GS_HOME}/lib/gs.sh")
 # Cluster settings come from the environment: the ~/.bashrc loader of lib/cluster.sh exports them on a login node, and a job inherits them.
 # This file loads the repository settings (the first slurm.env upwards from the working directory, KEY=VALUE lines that are read, never run;
 # a variable already set wins), names the project (GS_PROJECT, default the folder of slurm.env) and sources the settings of that project on
@@ -12,8 +12,12 @@
 # File              : gs.sh
 # -----------------------------------------------
 
-GS_VERSION="0.1.0"
 GS_HOME="${GS_HOME:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+if [[ ! -f "${GS_HOME}/VERSION" ]]; then
+    echo "gs: no VERSION in GS_HOME=${GS_HOME}" >&2
+    return 1 2>/dev/null || exit 1
+fi
+GS_VERSION="$(<"${GS_HOME}/VERSION")"
 export GS_HOME GS_VERSION
 
 # Read the KEY=VALUE lines of a settings file into the environment. A key that is already set stays.
@@ -54,7 +58,7 @@ fi
 unset gs_dir
 
 # ---- the modules ----
-for gs_module in args frame job env requeue submit table settings; do
+for gs_module in args frame env requeue submit table; do
     source "${GS_HOME}/lib/${gs_module}.sh"
 done
 unset gs_module

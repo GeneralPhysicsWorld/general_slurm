@@ -13,12 +13,10 @@ File            : __init__.py
 """
 
 from .cli       import add_arguments, parse_shard
-from .frame     import checkpoint, data, frame, info, metric, progress
-from .job       import Job
+from .frame     import data, frame, info, progress
 from .shards    import fits, fresh_allocation_fits, shard
 from .signals   import budget_alarm, held_signals, stop_on_signals
 from .status    import append_status
-from .table     import pack, read_table, row
 
 # Exit statuses of the contract: the job script requeues on LEFT and reports FAILED.
 DONE    = 0
@@ -31,23 +29,17 @@ __all__ = [
     "DONE",
     "FAILED",
     "LEFT",
-    "Job",
     "add_arguments",
     "append_status",
     "budget_alarm",
-    "checkpoint",
     "data",
     "fits",
     "frame",
     "fresh_allocation_fits",
     "held_signals",
     "info",
-    "metric",
-    "pack",
     "parse_shard",
     "progress",
-    "read_table",
-    "row",
     "shard",
     "stop_on_signals",
 ]

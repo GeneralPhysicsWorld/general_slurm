@@ -8,7 +8,8 @@
 # example: sbatch --array=0-9 array.slurm runs.txt
 # Results: GS_DATA/<first field of the row>/. An array of n tasks runs a table of n rows; "#" starts a comment in the table.
 set -euo pipefail
-source "${GS_HOME:?set GS_HOME to the general_slurm folder}/lib/gs.sh"
+GS_HOME="${GS_HOME:-$(gs home)}"
+source "${GS_HOME}/lib/gs.sh"
 
 # ---- arguments and settings ----
 gs_positional TABLE "the table of runs, one row per task"

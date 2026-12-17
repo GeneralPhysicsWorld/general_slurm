@@ -1,19 +1,31 @@
 #!/usr/bin/env bash
 # The general_slurm command: gs SUBCOMMAND [ARGUMENTS], each subcommand a file libexec/gs-SUBCOMMAND.
 #
-# usage: gs check|doctor|env|info|jupyter|new|rerun|run|status|submit|table [ARGUMENTS] [--help]
+# usage: gs check|doctor|env|home|info|jupyter|new|rerun|run|status|submit|table [ARGUMENTS] [--help]
 #
 # example: gs submit runs/a.ini runs/b.ini --tasks 4 --print
 #
-# Without a subcommand it lists the subcommands with their summary lines.
+# Without a subcommand it lists the subcommands with their summary lines. An existing GS_HOME selects the runtime; otherwise it is the
+# folder above this script. gs --version prints the version in VERSION.
 # -----------------------------------------------
 # Author            : Maks Kliczkowski
 # File              : gs
 # -----------------------------------------------
 set -euo pipefail
 
-GS_HOME="$(cd "$(dirname "$(realpath -- "${BASH_SOURCE[0]}")")/.." && pwd)"
+gs_here="$(cd "$(dirname "$(realpath -- "${BASH_SOURCE[0]}")")/.." && pwd)"
+GS_HOME="${GS_HOME:-${gs_here}}"
 export GS_HOME
+unset gs_here
+
+if [[ "${1:-}" == --version || "${1:-}" == -V ]]; then
+    if [[ ! -f "${GS_HOME}/VERSION" ]]; then
+        echo "gs: no VERSION in GS_HOME=${GS_HOME}" >&2
+        exit 1
+    fi
+    echo "gs $(<"${GS_HOME}/VERSION")"
+    exit 0
+fi
 
 if (( $# == 0 )); then
     echo "usage: gs SUBCOMMAND [ARGUMENTS] [--help]"

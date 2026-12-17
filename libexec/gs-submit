@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# Submit config files as one Slurm array: every task runs the command over every config, with its shard of each (jobs/shards.slurm).
+# Submit config files as one Slurm array: by default every task runs the command once with its config (jobs/task.slurm).
 #
-# usage: gs submit CONFIG... [--command CMD] [--tasks N] [--max-running K] [--cpu] [--tag T] [--log-tag G] [--print] [--sbatch-option=VALUE...]
-# example: gs submit runs/a.ini --command "{GS_PYTHON} run.py {}" --tasks 4 --time=12:00:00 --print
-# CMD defaults to GS_COMMAND of slurm.env; "{}" is the config, "{NAME}" an environment variable. Any other option goes to sbatch, written as
-# --option=value. Placement comes from the cluster settings (gs env). Logs: GS_LOG_ROOT/<date>_<G>/<T>_<job>_<task>.log, G the log tag or else T.
+# usage: gs submit CONFIG... [--command CMD] [--tasks N] [--contract] [--max-running K] [--cpu] [--tag T] [--log-tag G] [--print] [--sbatch-option=VALUE...]
+# example: gs submit runs/a.ini runs/b.ini --command "./sim {} --steps 100" --print
+# CMD defaults to GS_COMMAND of slurm.env; "{}" is the config, "{NAME}" an environment variable. Without --contract (or GS_CONTRACT=1) one
+# task runs one config and --tasks must equal the number of configs. With the contract, every task runs GS_COMMAND over every config, with its
+# shard of each and the requeue loop (jobs/shards.slurm); --tasks defaults to GS_TASKS_DEFAULT or 16. Any other option goes to sbatch,
+# written as --option=value. Placement comes from the cluster settings (gs env). Logs: GS_LOG_ROOT/<date>_<G>/<T>_<job>_<task>.log, G the
+# log tag or else T. A submission runs from a frozen copy of the runtime under GS_LOG_ROOT/.runtime.
 # -----------------------------------------------
 # Author            : Maks Kliczkowski
 # File              : gs-submit
@@ -15,7 +18,8 @@ source "${GS_HOME}/lib/gs.sh"
 # ---- arguments ----
 gs_variadic CONFIGS "config files"
 gs_option --command COMMAND "${GS_COMMAND:-}" "the command run per config"
-gs_option --tasks TASKS "${GS_TASKS_DEFAULT:-16}" "array tasks"
+gs_option --tasks TASKS "" "array tasks; with the contract, defaults to GS_TASKS_DEFAULT or 16"
+gs_flag --contract CONTRACT "use the shard and requeue contract (jobs/shards.slurm)"
 gs_option --max-running LIMIT "" "at most this many tasks at once"
 gs_flag --cpu CPU "CPU partition instead of the GPU one"
 gs_option --tag TAG gs "job name"
@@ -28,6 +32,24 @@ if [[ -z "${COMMAND}" ]]; then
     gs_die "give --command or set GS_COMMAND in slurm.env" 2
 fi
 
+# ---- simple or contract mode ----
+contract=0
+if (( CONTRACT )) || gs_contract_mode; then
+    contract=1
+fi
+if [[ -z "${TASKS}" ]]; then
+    if (( contract )); then
+        TASKS="${GS_TASKS_DEFAULT:-16}"
+    else
+        TASKS="${#CONFIGS[@]}"
+    fi
+elif (( ! contract )) && (( TASKS != ${#CONFIGS[@]} )); then
+    gs_die "without the contract gs submit runs one config per task: --tasks ${TASKS} does not match ${#CONFIGS[@]} config(s) (add --contract or GS_CONTRACT=1 to shard)" 2
+fi
+if [[ ! "${TASKS}" =~ ^[1-9][0-9]*$ ]]; then
+    gs_die "--tasks must be a positive integer, not: ${TASKS}" 2
+fi
+
 # ---- placement and log folder ----
 if (( CPU )); then
     gs_placement --cpu
@@ -36,16 +58,22 @@ else
 fi
 LOGS="$(gs_logs "${LOG_TAG:-${TAG}}")"
 ARRAY="0-$(( TASKS - 1 ))${LIMIT:+%${LIMIT}}"
+JOB_SCRIPT="task.slurm"
+if (( contract )); then
+    JOB_SCRIPT="shards.slurm"
+fi
 
 # ---- preview or submit; the job reads its configs and command from the environment ----
 echo "${#CONFIGS[@]} config(s) as ${TASKS} array tasks: ${CONFIGS[*]}"
+RUN_HOME="${GS_HOME}"
 if (( ! PRINT )); then
     # Slurm does not create the folder of --output
     mkdir -p "${LOGS}"
+    RUN_HOME="$(gs_snapshot)"
 fi
-gs_sbatch "${PRINT}" GS_HOME="${GS_HOME}" GS_CONFIGS="${CONFIGS[*]}" GS_COMMAND="${COMMAND}" -- \
+gs_sbatch "${PRINT}" GS_HOME="${RUN_HOME}" GS_CONFIGS="${CONFIGS[*]}" GS_COMMAND="${COMMAND}" -- \
     --export=ALL --job-name="${TAG}" --output="${LOGS}/%x_%A_%a.log" --array="${ARRAY}" "${GS_PLACEMENT[@]}" \
-    ${SBATCH_OPTIONS[@]+"${SBATCH_OPTIONS[@]}"} "${GS_HOME}/jobs/shards.slurm"
+    ${SBATCH_OPTIONS[@]+"${SBATCH_OPTIONS[@]}"} "${RUN_HOME}/jobs/${JOB_SCRIPT}"
 
 # -------------------------------------------
 #! EOF

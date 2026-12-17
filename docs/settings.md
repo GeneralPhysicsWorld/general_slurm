@@ -52,6 +52,7 @@ The level is where a setting usually belongs. Any setting can also be set at a m
 | `GS_DATA` | project | result root of the job templates | needed by them |
 | `GS_VENV` | project | virtualenv built by `gs_venv`, used as `{GS_PYTHON}` | none |
 | `GS_COMMAND` | project | command per config (`{}` is the config, `{NAME}` the variable NAME) | needed by `gs submit` |
+| `GS_CONTRACT` | project | `1` selects the shard, deadline and requeue contract for `gs submit` and `gs table` | `0` |
 | `GS_REQUIRED` | project | names of the project's own variables that `gs doctor` requires (space-separated) | none |
 | `GS_EXTRAS` | project | pip extras installed into the virtualenv | none |
 | `GS_CONFIG_SUFFIX` | project | suffix appended to `CONFIG` in `gs table` | none |

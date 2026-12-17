@@ -5,9 +5,9 @@
 # Arguments: gs_positional VAR "help" (required, in order), gs_variadic VAR "help" [MIN] (at least MIN, default 1, after the positionals, into
 # the array VAR),
 # gs_option --name VAR DEFAULT "help" (--name VALUE or --name=VALUE),
-# gs_list --name VAR "help" (repeatable, appends to the array VAR), gs_flag --name VAR "help" (VAR is 1 when given, else 0); then
+# gs_flag --name VAR "help" (VAR is 1 when given, else 0); then
 # gs_parse "$@". Words after "--" go to the array GS_REST. Unknown options are an error, unless GS_UNKNOWN names an array that collects them.
-# Settings: gs_env VAR DEFAULT "help" (optional), gs_need VAR "help" (required), gs_path VAR "help" (required folder, made absolute, created).
+# Settings: gs_need VAR "help" (required), gs_path VAR "help" (required folder, made absolute, created).
 # -----------------------------------------------
 # Author            : Maks Kliczkowski
 # File              : args.sh
@@ -52,11 +52,6 @@ gs_option() {
     printf -v "$2" '%s' "$3"
 }
 
-gs_list() {
-    gs_declare list "$1" "$2" "" "$3"
-    eval "$2=()"
-}
-
 gs_flag() {
     gs_declare flag "$1" "$2" 0 "$3"
     printf -v "$2" '%s' 0
@@ -81,9 +76,6 @@ gs_usage_line() {
                 ;;
             option)
                 line+=" [${GS_ARG_NAME[i]} ${GS_ARG_VAR[i]}]"
-                ;;
-            list)
-                line+=" [${GS_ARG_NAME[i]} ${GS_ARG_VAR[i]}]..."
                 ;;
             flag)
                 line+=" [${GS_ARG_NAME[i]}]"
@@ -173,11 +165,7 @@ gs_parse() {
                 value="$1"
                 shift
             fi
-            if [[ "${GS_ARG_KIND[i]}" == list ]]; then
-                eval "${GS_ARG_VAR[i]}+=(\"\${value}\")"
-            else
-                printf -v "${GS_ARG_VAR[i]}" '%s' "${value}"
-            fi
+            printf -v "${GS_ARG_VAR[i]}" '%s' "${value}"
             continue
         fi
 
@@ -212,14 +200,6 @@ gs_parse() {
 }
 
 # ---- settings from the environment ----
-
-gs_env() {
-    if [[ -z "${!1:-}" ]]; then
-        export "$1=$2"
-    fi
-    GS_SETTING_VAR+=("$1")
-    GS_SETTING_HELP+=("$3")
-}
 
 gs_need() {
     if [[ -z "${!1:-}" ]]; then

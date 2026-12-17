@@ -15,7 +15,8 @@
 # -----------------------------------------------
 set -euo pipefail
 
-source "${GS_HOME:?set GS_HOME to the general_slurm folder}/lib/gs.sh"
+GS_HOME="${GS_HOME:-$(gs home)}"
+source "${GS_HOME}/lib/gs.sh"
 if (( $# == 0 )); then
     gs_die "give a command to run" 2
 fi

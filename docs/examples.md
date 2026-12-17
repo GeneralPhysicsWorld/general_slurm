@@ -1,6 +1,6 @@
 # Two example projects on one cluster
 
-`examples/cpp` (a C++ program) and `examples/python` (a Python script) are two small projects that follow the sharding contract. Each holds a `slurm.env` with its command and its project name, a few configs in `runs/`, the program, and a README that configures it from scratch on an artificial cluster:
+`examples/cpp` (a C++ program) and `examples/python` (a Python script) are two small projects that follow the sharding contract (`GS_CONTRACT=1` in each `slurm.env`). Each holds a `slurm.env` with its command and its project name, a few configs in `runs/`, the program, and a README that configures it from scratch on an artificial cluster:
 
 - [examples/cpp/README.md](../examples/cpp/README.md)
 - [examples/python/README.md](../examples/python/README.md)

@@ -1,6 +1,6 @@
 # Set up a cluster and a project
 
-Run these commands on a login node. The levels and the precedence are explained in [settings](settings.md).
+Install `gs` first, as shown in the [README](../README.md): `pip` into the project environment for a Python project, or one global source clone for a C++ or other project. Run these commands on a login node. The levels and the precedence are explained in [settings](settings.md).
 
 ## A cluster, once
 
@@ -49,4 +49,4 @@ gs doctor --job shards --lang python          # also: what this kind of job and 
 gs doctor --job table --lang cpp --cpu        # a CPU table of C++ runs
 ```
 
-`--job` is one of `run` (`gs run`), `job` and `row` (the templates, which write into `GS_DATA`), `shards` (`gs submit`) and `table` (`gs table`). `--lang` is `python` (needs `GS_VENV`), `cpp` (warns when `GS_MODULES` is empty) or `bash`. A missing setting fails with the command or file that sets it. `gs doctor` starts no job, so it cannot see whether a program finds its GPU.
+`--job` is one of `run` (`gs run`), `job` and `row` (the templates, which write into `GS_DATA`), `shards` (`gs submit` with the contract) and `table` (`gs table`). `--lang` is `python` (needs `GS_VENV`), `cpp` (warns when `GS_MODULES` is empty) or `bash`. A missing setting fails with the command or file that sets it. `gs doctor` starts no job, so it cannot see whether a program finds its GPU.
