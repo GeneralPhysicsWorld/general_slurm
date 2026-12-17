@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Print the folder of the active general_slurm runtime, for example to source "$(gs home)/lib/gs.sh".
+#
+# usage: gs home
+# example: source "$(gs home)/lib/gs.sh"
+# The folder is the existing GS_HOME when it is set, otherwise the runtime of the gs command that runs this subcommand.
+# -----------------------------------------------
+# Author            : Maks Kliczkowski
+# File              : gs-home
+# -----------------------------------------------
+set -euo pipefail
+
+if (( $# )); then
+    echo "gs home takes no arguments" >&2
+    exit 2
+fi
+printf '%s\n' "${GS_HOME}"
+
+# -------------------------------------------
+#! EOF
+# -------------------------------------------
